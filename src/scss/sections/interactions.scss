@@ -1,0 +1,176 @@
+// Hover, press, focus and entrance animations for buttons and cards.
+// Loaded last in styles.scss so it can extend the section styles.
+
+$primary-buttons: ".hero__button, .featured__button, .library__button:not(.modal-window__button--cancel), .gamepage__section--card-buttonLib";
+$secondary-buttons: ".hero__otherButton, .featured__otherButton, .games__buttons:not(.chosen), .gamepage__section--card-buttonFav";
+$all-buttons: "#{$primary-buttons}, #{$secondary-buttons}, .games__buttons.chosen, .modal-window__button--cancel, .btn-primary";
+
+// ---------- Buttons ----------
+
+#{$all-buttons} {
+  transition:
+    background-color var(--transition-base),
+    border-color var(--transition-base),
+    color var(--transition-base),
+    box-shadow var(--transition-base),
+    filter var(--transition-base),
+    transform var(--transition-fast);
+}
+
+// Only for devices with a real pointer: on touch screens hover "sticks".
+@media (hover: hover) {
+  :is(#{$primary-buttons}):hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px var(--color-violet-66-300);
+  }
+
+  :is(#{$secondary-buttons}):hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--color-primary);
+    color: var(--color-text-primary);
+  }
+
+  .games__buttons.chosen:hover {
+    background: var(--color-primary-hover);
+  }
+
+  .library-filters__item:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+:is(#{$all-buttons}):active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-primary-hover);
+  outline-offset: 3px;
+}
+
+// Library tabs: the underline grows from the centre.
+.library-filters__item {
+  transition: color var(--transition-base);
+}
+
+.library-filters__item--active::after {
+  animation: tab-underline 250ms ease;
+}
+
+// ---------- Like button ----------
+
+.game-card__likeBtn {
+  transition:
+    background-color var(--transition-base),
+    transform var(--transition-fast);
+
+  &.is-active {
+    animation: like-pop 350ms ease;
+  }
+
+  &:active {
+    transform: scale(0.9);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--color-primary);
+      transform: scale(1.15);
+    }
+  }
+}
+
+// ---------- Cards ----------
+
+.game-card,
+#featured {
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-base);
+}
+
+.game-card__header {
+  overflow: hidden;
+}
+
+.hero__games--item {
+  border-radius: var(--radius-lg);
+}
+
+.game-card__image,
+.game-card__cover img,
+.hero__games--img {
+  transition: transform var(--transition-slow);
+}
+
+@media (hover: hover) {
+  .game-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 12px 28px var(--color-violet-66-150);
+    transform: translateY(-4px);
+  }
+
+  #featured:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 12px 28px var(--color-violet-66-150);
+  }
+
+  .game-card:hover :is(.game-card__image, .game-card__cover img),
+  .hero__games--item:hover .hero__games--img {
+    transform: scale(1.06);
+  }
+}
+
+// Cards fade in one after another. The fill mode is `backwards` on purpose:
+// `forwards` would keep the animated transform and block the hover one.
+.game-card,
+.hero__games--item[data-id] {
+  animation: card-in 400ms ease backwards;
+
+  @for $i from 2 through 8 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 50}ms;
+    }
+  }
+}
+
+// ---------- Keyframes ----------
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes like-pop {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes tab-underline {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+// ---------- Reduced motion ----------
+
+@media (prefers-reduced-motion: reduce) {
+  :is(#{$all-buttons}, .game-card, .game-card__likeBtn, .game-card__image, .game-card__cover img, .hero__games--item, .hero__games--img, .hero__img) {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .library-filters__item--active::after {
+    animation: none;
+  }
+}

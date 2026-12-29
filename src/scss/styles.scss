@@ -28,3 +28,6 @@
 @use "./sections/featured.scss";
 @use './sections/suprise.scss';
 
+// Must stay last: extends the section styles above.
+@use './sections/interactions';
+

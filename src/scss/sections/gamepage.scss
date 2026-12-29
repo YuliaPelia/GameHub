@@ -208,8 +208,7 @@
       margin-left: 20px;
 
       &:hover {
-        background: var(--color-blue-5);
-        border: 1px solid var(--color-violet-66);
+        background: var(--color-primary-hover);
       }
     }
 
@@ -223,10 +222,12 @@
       height: 48px;
       background: var(--color-blue-11);
 
-      &:hover {
-        &-icon {
-          transform: scale(1.2);
-        }
+      img {
+        transition: transform var(--transition-fast);
+      }
+
+      &:hover img {
+        transform: scale(1.2);
       }
     }
   }
