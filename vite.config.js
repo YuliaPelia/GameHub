@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,12 +27,31 @@ function htmlIncludes() {
   };
 }
 
+// Open Graph tags need absolute URLs, so `%SITE_URL%` in HTML is replaced with
+// the public site address. Override it with VITE_SITE_URL in `.env`.
+const DEFAULT_SITE_URL = "https://staspytnik.github.io/GameHub";
+
+function siteUrl() {
+  let url;
+  return {
+    name: "site-url",
+    configResolved({ mode, envDir }) {
+      const env = loadEnv(mode, envDir);
+      url = (env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
+    },
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) => html.replaceAll("%SITE_URL%", url),
+    },
+  };
+}
+
 // Project source lives in `src/`, static assets in `public/`,
 // production build output goes to `dist/` at the project root.
 export default defineConfig({
   root: "src",
   publicDir: "../public",
-  plugins: [htmlIncludes()],
+  plugins: [htmlIncludes(), siteUrl()],
   envDir: path.resolve(__dirname),
   build: {
     outDir: "../dist",

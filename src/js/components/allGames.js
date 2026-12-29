@@ -12,6 +12,10 @@ const resultsCount = document.querySelector(".games__subtitle");
 const prevBtn = document.querySelector('[data-page="prev"]');
 const nextBtn = document.querySelector('[data-page="next"]');
 const pagesWrap = document.querySelector("[data-pages]");
+const gamesStatus = document.querySelector("[data-games-status]");
+const gamesStatusTitle = document.querySelector("[data-games-status-title]");
+const gamesStatusText = document.querySelector("[data-games-status-text]");
+const gamesRetryBtn = document.querySelector("[data-games-retry]");
 
 const filters = { search: "", genres: "" };
 
@@ -19,6 +23,31 @@ const pagination = createPaginationState(8);
 
 function renderGames(games) {
   refs.gamesList.innerHTML = games.map(createGameCard).join("");
+}
+
+function showStatus(title, text = "", canRetry = false) {
+  gamesStatusTitle.textContent = title;
+  gamesStatusText.textContent = text;
+  gamesRetryBtn.hidden = !canRetry;
+  gamesStatus.hidden = false;
+}
+
+function hideStatus() {
+  gamesStatus.hidden = true;
+}
+
+function showEmptyStatus() {
+  const genre = gamesGenres.querySelector(".chosen")?.textContent.trim();
+  const conditions = [];
+
+  if (filters.search) conditions.push(`for “${filters.search}”`);
+  if (filters.genres) conditions.push(`in the “${genre}” genre`);
+
+  showStatus(
+    "No games found",
+    `We couldn't find any games ${conditions.join(" ")}`.trim() +
+      ". Try another genre or search.",
+  );
 }
 
 function getTotalPages() {
@@ -46,7 +75,10 @@ function updateNavigation(data = {}) {
   resultsCount.textContent = `${pagination.total} results`;
 }
 
+let lastRequestId = 0;
+
 async function loadGames() {
+  const requestId = ++lastRequestId;
   const params = {
     page: pagination.page,
     page_size: pagination.pageSize,
@@ -55,18 +87,37 @@ async function loadGames() {
   if (filters.search) params.search = filters.search;
   if (filters.genres) params.genres = filters.genres;
 
-  const data = await fetchGames(params);
+  renderGames([]);
+  showStatus("Loading games…");
 
-  if (!data || Array.isArray(data)) {
+  let data;
+
+  try {
+    data = await fetchGames(params);
+  } catch {
+    if (requestId !== lastRequestId) return;
+
     pagination.total = 0;
-    renderGames([]);
     updateNavigation();
+    resultsCount.textContent = "";
+    showStatus("Failed to load games", "Please try again.", true);
     return;
   }
 
+  // A newer filter/search was applied while this request was in flight.
+  if (requestId !== lastRequestId) return;
+
+  const games = data.results ?? [];
+
   pagination.total = data.count ?? 0;
-  renderGames(data.results ?? []);
+  renderGames(games);
   updateNavigation(data);
+
+  if (games.length) {
+    hideStatus();
+  } else {
+    showEmptyStatus();
+  }
 }
 
 const genres = await fetchGenres();
@@ -79,7 +130,9 @@ const createCategory = function (genre) {
   const categorieButton = document.createElement("button");
   categorieButton.classList.add("games__buttons");
 
-  categorieButton.innerHTML = genre.name;
+  categorieButton.textContent = genre.name;
+  // The API filters by slug, which can differ from the visible name (e.g. RPG).
+  categorieButton.dataset.genre = genre.slug;
 
   categorieItem.append(categorieButton);
   list.append(categorieItem);
@@ -110,13 +163,15 @@ gamesGenres.addEventListener("click", async (e) => {
   listCategories.forEach((item) => {
     item.querySelector(".games__buttons").classList.remove("chosen");
   });
-  currentItem.querySelector(".games__buttons").classList.add("chosen");
+  const genreButton = currentItem.querySelector(".games__buttons");
+  genreButton.classList.add("chosen");
 
-  const genres = currentItem.textContent.trim().toLowerCase();
-  filters.genres = genres === "all" ? "" : genres;
+  filters.genres = genreButton.dataset.genre ?? "";
   pagination.page = 1;
   await loadGames();
 });
+
+gamesRetryBtn.addEventListener("click", loadGames);
 
 prevBtn.addEventListener("click", async () => {
   if (pagination.page <= 1) return;

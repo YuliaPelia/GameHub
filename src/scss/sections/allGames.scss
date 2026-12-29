@@ -194,6 +194,30 @@
     }
   }
 
+  &__status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-6) var(--space-2);
+    text-align: center;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__status--title {
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-lg);
+    color: var(--color-text-primary);
+  }
+
+  &__status--text {
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
   &__navigation {
     display: flex;
     align-items: center;

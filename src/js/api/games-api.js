@@ -32,6 +32,8 @@ export async function fetchGames(params = {}) {
     return results;
   } catch (error) {
     console.error("Помилка під час завантаження", error);
+    // Paginated callers must be able to tell a failure from an empty result.
+    if (params.page_size !== undefined) throw error;
     return [];
   }
 }
