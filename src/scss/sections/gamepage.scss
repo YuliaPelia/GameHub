@@ -92,6 +92,8 @@
       border-radius: 16px;
       width: 160px;
       height: 222px;
+      flex-shrink: 0;
+      object-fit: cover;
       margin-top: 64px;
       margin-left: 20px;
       background: var(--color-white--0-20);
