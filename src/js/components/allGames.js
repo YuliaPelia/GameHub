@@ -12,6 +12,8 @@ const resultsCount = document.querySelector(".games__subtitle");
 const prevBtn = document.querySelector('[data-page="prev"]');
 const nextBtn = document.querySelector('[data-page="next"]');
 const pagesWrap = document.querySelector("[data-pages]");
+const gamesWrapper = document.querySelector("[data-games-wrapper]");
+const gamesLoader = document.querySelector("[data-games-loader]");
 const gamesStatus = document.querySelector("[data-games-status]");
 const gamesStatusTitle = document.querySelector("[data-games-status-title]");
 const gamesStatusText = document.querySelector("[data-games-status-text]");
@@ -23,6 +25,13 @@ const pagination = createPaginationState(8);
 
 function renderGames(games) {
   refs.gamesList.innerHTML = games.map(createGameCard).join("");
+}
+
+// The previous cards stay in place (dimmed) so the page height doesn't jump.
+function setLoading(isLoading) {
+  gamesLoader.hidden = !isLoading;
+  gamesWrapper.classList.toggle("games__wrapper--loading", isLoading);
+  gamesWrapper.setAttribute("aria-busy", String(isLoading));
 }
 
 function showStatus(title, text = "", canRetry = false) {
@@ -87,8 +96,8 @@ async function loadGames() {
   if (filters.search) params.search = filters.search;
   if (filters.genres) params.genres = filters.genres;
 
-  renderGames([]);
-  showStatus("Loading games…");
+  hideStatus();
+  setLoading(true);
 
   let data;
 
@@ -97,7 +106,9 @@ async function loadGames() {
   } catch {
     if (requestId !== lastRequestId) return;
 
+    setLoading(false);
     pagination.total = 0;
+    renderGames([]);
     updateNavigation();
     resultsCount.textContent = "";
     showStatus("Failed to load games", "Please try again.", true);
@@ -109,6 +120,7 @@ async function loadGames() {
 
   const games = data.results ?? [];
 
+  setLoading(false);
   pagination.total = data.count ?? 0;
   renderGames(games);
   updateNavigation(data);

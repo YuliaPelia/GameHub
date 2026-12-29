@@ -29,8 +29,11 @@
         <button class="games__buttons chosen">All</button>
       </li>
     </ul>
-    <div class="games__wrapper">
+    <div class="games__wrapper" data-games-wrapper>
       <ul class="games__list"></ul>
+      <div class="games__loader" data-games-loader role="status" hidden>
+        <span class="games__spinner" aria-label="Loading games"></span>
+      </div>
       <div class="games__status" data-games-status role="status" hidden>
         <p class="games__status--title" data-games-status-title></p>
         <p class="games__status--text" data-games-status-text></p>
