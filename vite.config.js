@@ -54,6 +54,8 @@ export default defineConfig({
   plugins: [htmlIncludes(), siteUrl()],
   envDir: path.resolve(__dirname),
   build: {
+    // Modules use top-level await, which requires ES2022.
+    target: "es2022",
     outDir: "../dist",
     emptyOutDir: true,
     rollupOptions: {
