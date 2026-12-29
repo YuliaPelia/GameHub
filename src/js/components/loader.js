@@ -1,15 +1,11 @@
-// Loader component: shows/hides a loading indicator.
+// Page preloader: covers the page until its first content is ready.
+// Markup lives in html/sections/preloader.html and is visible by default.
 
 /**
- * Show the loading indicator.
- */
-export function showLoader() {
-  // TODO: implement loader visibility.
-}
-
-/**
- * Hide the loading indicator.
+ * Hide the page preloader.
  */
 export function hideLoader() {
-  // TODO: implement loader visibility.
+  document
+    .querySelector("[data-preloader]")
+    ?.classList.add("preloader--hidden");
 }

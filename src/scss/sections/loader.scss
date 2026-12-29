@@ -1,4 +1,85 @@
-// Loader component styles.
-// TODO: implement alongside js/components/loader.js.
+/* Full-page preloader, hidden by js/components/loader.js */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  background: var(--color-bg);
+  transition:
+    opacity var(--transition-slow),
+    visibility var(--transition-slow);
+  // Safety net: never cover the page for more than 6s, even if the API is slow
+  // or a script fails.
+  animation: preloader-timeout 400ms ease 6s forwards;
 
+  &--hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
 
+  &__logo {
+    animation: preloader-pulse 1.4s ease-in-out infinite;
+  }
+
+  &__bar {
+    position: relative;
+    width: 160px;
+    height: 4px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-elevated);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      border-radius: inherit;
+      background: var(--color-primary);
+      animation: preloader-slide 1.2s ease-in-out infinite;
+    }
+  }
+
+  &__text {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__logo,
+    &__bar::after {
+      animation: none;
+    }
+
+    &__bar::after {
+      width: 100%;
+    }
+  }
+}
+
+@keyframes preloader-timeout {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes preloader-pulse {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes preloader-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}

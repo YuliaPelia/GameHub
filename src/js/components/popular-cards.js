@@ -19,7 +19,7 @@ async function createPopularCards() {
   }
 }
 
-createPopularCards();
+await createPopularCards();
 
 refs.popularGames.addEventListener("click", async (event) => {
   const likeBtn = event.target.closest(".game-card__likeBtn");

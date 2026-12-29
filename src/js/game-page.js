@@ -1,5 +1,6 @@
 import { fetchGameById, fetchGameScreenshots } from "./api/games-api.js";
 import { addToLibrary, isInLibrary } from "./services/storage.js";
+import { hideLoader } from "./components/loader.js";
 import { renderTemplate } from "./templates/compile-template.js";
 
 async function initGamePage() {
@@ -68,4 +69,4 @@ async function initGamePage() {
   }
 }
 
-initGamePage();
+initGamePage().finally(hideLoader);

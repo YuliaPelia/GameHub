@@ -5,6 +5,7 @@ import {addAllCards, cards, renderGames} from "./services/library-cards.js";
 import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
 import {getLibrary} from "./services/storage.js";
+import {hideLoader} from "./components/loader.js";
 import {initGameNavigation} from "./game-navigation.js"
 
 const notyf = new Notyf({
@@ -36,6 +37,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (error) {
         notyf.error(error.message)
     }
+
+    hideLoader()
 })
 
 const switchTab = (event) => {
